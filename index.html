@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1f2a6e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="数独">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>数独</title>
+<meta name="claude:search" content="スマホで遊べる数独（ナンプレ）パズルゲーム。4段階の難易度から問題を自動生成し、マスをタップして数字を入れていく。メモ入力、元に戻す、ヒント、タイマー、ミス数表示、途中保存に対応。藍色の地に白い盤面、朱色のアクセントのデザイン。Sudoku, number place.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#1f2a6e,#0d1233);--on:#fff;--onm:light-dark(#c9d0ff,#9aa3d8);
+--board:light-dark(#fff,#151b45);--ink:light-dark(#141a3a,#eef0ff);--user:light-dark(#2742c9,#8fa8ff);
+--line:light-dark(#c9cfe6,#2c3466);--thick:light-dark(#1f2a6e,#7d89d6);
+--peer:light-dark(#eef1ff,#1c2356);--same:light-dark(#cdd5ff,#2c3a8a);--sel:light-dark(#a9b8ff,#3c4fc0);
+--red:#ef4b2f;--redbg:light-dark(#ffe3dd,#4a1a1a);--btn:light-dark(#2d3a86,#1b2257);--btn2:light-dark(#3a49a3,#252e6e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--on);font:16px/1.5 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+main{max-width:1000px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));display:grid;gap:12px}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h1{margin:0;font-size:34px;line-height:1.05;font-weight:900;letter-spacing:.04em}
+h1 b{color:var(--red)}
+header .sp{flex:1}
+.pill{background:var(--btn);border-radius:999px;padding:0 16px;height:44px;font-weight:700;font-size:15px}
+.pill.red{background:var(--red);color:#fff}
+.stat{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--onm);flex-wrap:wrap}
+.stat .v{color:var(--on);font-weight:700;font-variant-numeric:tabular-nums}
+.stat .sp{flex:1}
+.stat button{width:44px;height:44px;border-radius:50%;background:var(--btn);display:grid;place-items:center}
+.play{display:grid;gap:12px}
+@media(min-width:900px){.play{grid-template-columns:minmax(0,560px) minmax(0,1fr);align-items:start}}
+.wrap{position:relative;container-type:inline-size;width:100%;max-width:560px;margin:0 auto}
+#board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));aspect-ratio:1;background:var(--board);border:3px solid var(--thick);border-radius:12px;overflow:hidden;box-shadow:0 12px 40px #0006}
+.c{position:relative;display:grid;place-items:center;border-right:1px solid var(--line);border-bottom:1px solid var(--line);font-size:6.4cqi;font-weight:700;color:var(--user);background:var(--board);cursor:pointer;line-height:1}
+.c.g{color:var(--ink);font-weight:900}
+.c.br{border-right:2.5px solid var(--thick)}.c.bb{border-bottom:2.5px solid var(--thick)}
+.c.r9{border-right:0}.c.b9{border-bottom:0}
+.c.p{background:var(--peer)}.c.s{background:var(--same)}.c.x{background:var(--sel)}
+.c.e{color:var(--red)}.c.e:not(.x){background:var(--redbg)}
+.c.pop{animation:pop .35s}
+@keyframes pop{50%{transform:scale(1.18)}}
+.n{position:absolute;inset:2px;display:grid;grid-template-columns:repeat(3,1fr);font-size:2.5cqi;font-weight:700;color:light-dark(#5a6290,#a8b0e0);text-align:center;align-items:center}
+.n i{font-style:normal}.n i.h{color:var(--red)}
+#veil{position:absolute;inset:0;border-radius:12px;background:var(--board);color:var(--ink);display:none;place-items:center;text-align:center;font-weight:700}
+#veil.on{display:grid}
+#veil button{margin-top:12px}
+.side{display:grid;gap:12px;width:100%;max-width:560px;margin:0 auto}
+.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tools button{display:grid;justify-items:center;gap:2px;padding:8px 0;border-radius:14px;background:var(--btn);font-size:13px;font-weight:700;min-height:60px;position:relative}
+.tools svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tools button.on{background:var(--red);color:#fff}
+.tools small{position:absolute;top:4px;right:8px;font-size:11px;background:#fff3;border-radius:8px;padding:0 6px}
+#pad{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}
+@media(min-width:900px){#pad{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#pad button{height:76px;font-size:34px}}
+#pad button{height:62px;border-radius:12px;background:var(--board);color:var(--user);font-size:min(8vw,32px);font-weight:900;display:grid;place-items:center;line-height:1;padding:4px 0;box-shadow:0 3px 0 #0004}
+#pad button small{font-size:11px;color:light-dark(#6a7299,#9aa3d8);font-weight:700}
+#pad button:disabled{opacity:.25;cursor:default}
+#pad button:active:not(:disabled){transform:translateY(2px);box-shadow:none}
+.memo-on #pad button{color:var(--red)}
+.foot{font-size:13px;color:var(--onm);text-align:center}
+#sheet{position:fixed;inset:0;background:#0009;display:none;align-items:end;justify-content:center;z-index:9;padding:12px}
+#sheet.on{display:flex}
+@media(min-width:600px){#sheet{align-items:center}}
+.card{background:var(--board);color:var(--ink);border-radius:20px;padding:22px 18px;width:100%;max-width:420px;display:grid;gap:10px;text-align:center}
+.card h2{margin:0 0 4px;font-size:32px;line-height:1.1;font-weight:900}
+.card p{margin:0;color:light-dark(#4a527a,#b0b8e8)}
+.card .big{font-size:44px;font-weight:900;color:var(--red);line-height:1.1;font-variant-numeric:tabular-nums}
+.card button{height:52px;border-radius:14px;background:light-dark(#eef1ff,#232b62);font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:space-between;padding:0 18px}
+.card button span{font-size:13px;color:light-dark(#6a7299,#9aa3d8);font-weight:500}
+.card button.red{background:var(--red);color:#fff;justify-content:center}
+.card button.plain{background:none;justify-content:center;color:light-dark(#4a527a,#b0b8e8)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000c;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:10}
+#toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.c.pop{animation:none}#toast{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>数<b>独</b></h1>
+    <span class="sp"></span>
+    <button class="pill" id="bRestart">やり直し</button>
+    <button class="pill red" id="bNew">新しい問題</button>
+  </header>
+  <div class="stat">
+    <span>難易度 <span class="v" id="sDiff">-</span></span>
+    <span>ミス <span class="v" id="sMiss">0</span></span>
+    <span>最高 <span class="v" id="sBest">--:--</span></span>
+    <span class="sp"></span>
+    <span class="v" id="sTime" style="font-size:20px">00:00</span>
+    <button id="bPause" aria-label="一時停止"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+  </div>
+  <div class="play">
+    <div class="wrap">
+      <div id="board" role="grid" aria-label="数独の盤面"></div>
+      <div id="veil"><div>一時停止中<br><button class="pill red" id="bResume">再開する</button></div></div>
+    </div>
+    <div class="side">
+      <div class="tools">
+        <button id="tUndo"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>戻す</button>
+        <button id="tErase"><svg viewBox="0 0 24 24"><path d="M20 20H8l-5-5L14 4l7 7-8 8"/><path d="m9 9 7 7"/></svg>消す</button>
+        <button id="tMemo"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>メモ<small id="memoLbl">OFF</small></button>
+        <button id="tHint"><svg viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2Z"/></svg>ヒント<small id="hintLbl">3</small></button>
+      </div>
+      <div id="pad"></div>
+      <div class="foot">マスを選んで数字をタップ。メモONで候補を書き込めます。</div>
+    </div>
+  </div>
+</main>
+
+<div id="sheet" role="dialog" aria-modal="true"><div class="card" id="card"></div></div>
+<div id="toast"></div>
+
+<script>
+{
+const LEVELS=[
+  {k:'easy',name:'やさしい',clues:40,note:'はじめての方に'},
+  {k:'normal',name:'ふつう',clues:33,note:'ちょうどいい手ごたえ'},
+  {k:'hard',name:'むずかしい',clues:28,note:'じっくり考えたい時に'},
+  {k:'expert',name:'達人',clues:24,note:'最少ヒントに挑戦'}];
+const KEY='sudoku-oka-v1';
+const BX=[...Array(81).keys()].map(i=>(Math.floor(i/27))*3+Math.floor(i%9/3));
+const PEERS=[...Array(81).keys()].map(i=>{const r=Math.floor(i/9),c=i%9,s=new Set();for(let j=0;j<81;j++)if(j!==i&&(Math.floor(j/9)===r||j%9===c||BX[j]===BX[i]))s.add(j);return[...s]});
+const pc=m=>{let n=0;while(m){m&=m-1;n++}return n};
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+function search(g,limit,rnd){
+  const R=Array(9).fill(0),C=Array(9).fill(0),X=Array(9).fill(0);
+  for(let i=0;i<81;i++)if(g[i]){const m=1<<(g[i]-1);R[i/9|0]|=m;C[i%9]|=m;X[BX[i]]|=m}
+  let count=0;
+  const rec=()=>{
+    let best=-1,bm=0,bc=10;
+    for(let i=0;i<81;i++)if(!g[i]){const m=~(R[i/9|0]|C[i%9]|X[BX[i]])&511,n=pc(m);if(n<bc){bc=n;best=i;bm=m;if(n<2)break}}
+    if(best<0){count++;return count>=limit}
+    if(!bc)return false;
+    const ds=[];for(let d=0;d<9;d++)if(bm>>d&1)ds.push(d);
+    if(rnd)shuf(ds);
+    const r=best/9|0,c=best%9,x=BX[best];
+    for(const d of ds){const m=1<<d;g[best]=d+1;R[r]|=m;C[c]|=m;X[x]|=m;
+      if(rec())return true;
+      R[r]&=~m;C[c]&=~m;X[x]&=~m}
+    g[best]=0;return false};
+  rec();return count;
+}
+function generate(clues){
+  const sol=Array(81).fill(0);search(sol,1,true);
+  const p=sol.slice();let left=81;
+  for(const i of shuf([...Array(41).keys()])){
+    if(left<=clues)break;
+    const j=80-i,pair=i===j?[i]:[i,j];
+    const keep=pair.map(k=>p[k]);pair.forEach(k=>p[k]=0);
+    if(search(p.slice(),2,false)===1)left-=pair.length;else pair.forEach((k,n)=>p[k]=keep[n]);
+  }
+  for(const i of shuf([...Array(81).keys()])){
+    if(left<=clues)break;if(!p[i])continue;
+    const k=p[i];p[i]=0;
+    if(search(p.slice(),2,false)===1)left--;else p[i]=k;
+  }
+  return{puzzle:p,sol,left};
+}
+function generateBest(clues){
+  let b=null;const t0=performance.now();
+  do{const g=generate(clues);if(!b||g.left<b.left)b=g}while(b.left>clues&&performance.now()-t0<1500);
+  return b;
+}
+
+let S=null,sel=-1,paused=false,timer=null;
+const $=id=>document.getElementById(id);
+const boardEl=$('board'),padEl=$('pad');
+const cells=[];
+for(let i=0;i<81;i++){const d=document.createElement('div'),r=i/9|0,c=i%9;
+  d.className='c'+(c%3===2&&c<8?' br':'')+(r%3===2&&r<8?' bb':'')+(c===8?' r9':'')+(r===8?' b9':'');
+  d.setAttribute('role','gridcell');d.onpointerdown=e=>{e.preventDefault();select(i)};boardEl.appendChild(d);cells.push(d)}
+padEl.innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}">${n}<small></small></button>`).join('');
+padEl.onclick=e=>{const b=e.target.closest('button');if(b)input(+b.dataset.n)};
+
+const fmt=s=>String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+function loadStore(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return{}}}
+function save(){try{const st=loadStore();st.game=S;localStorage.setItem(KEY,JSON.stringify(st))}catch{}}
+function best(k){return loadStore().best?.[k]}
+
+function newGame(lv){
+  const L=LEVELS.find(l=>l.k===lv)||LEVELS[1];
+  const{puzzle,sol}=generateBest(L.clues);
+  S={lv:L.k,puz:puzzle,sol,val:puzzle.slice(),notes:Array(81).fill(0),miss:0,t:0,hints:3,memo:false,done:false,hist:[]};
+  sel=puzzle.findIndex(v=>!v);paused=false;save();render();
+}
+function restart(){if(!S)return;Object.assign(S,{val:S.puz.slice(),notes:Array(81).fill(0),miss:0,t:0,hints:3,done:false,hist:[]});paused=false;save();render()}
+
+function push(){S.hist.push([S.val.slice(),S.notes.slice()]);if(S.hist.length>150)S.hist.shift()}
+function select(i){if(paused||!S)return;sel=i;render()}
+function input(n){
+  if(!S||S.done||paused||sel<0||S.puz[sel])return;
+  if(S.memo){
+    if(S.val[sel])return;
+    push();S.notes[sel]^=1<<(n-1);
+  }else{
+    if(S.val[sel]===n)return;
+    push();S.val[sel]=n;S.notes[sel]=0;
+    if(n!==S.sol[sel]){S.miss++;toast('ちがう数字です')}
+    else{for(const p of PEERS[sel])S.notes[p]&=~(1<<(n-1));
+      cells[sel].classList.remove('pop');void cells[sel].offsetWidth;cells[sel].classList.add('pop')}
+  }
+  after();
+}
+function erase(){if(!S||S.done||paused||sel<0||S.puz[sel])return;if(!S.val[sel]&&!S.notes[sel])return;push();S.val[sel]=0;S.notes[sel]=0;after()}
+function undo(){if(!S||S.done||paused||!S.hist.length)return;[S.val,S.notes]=S.hist.pop();after()}
+function hint(){
+  if(!S||S.done||paused)return;
+  if(S.hints<=0){toast('ヒントは使い切りました');return}
+  let i=sel>=0&&S.val[sel]!==S.sol[sel]?sel:-1;
+  if(i<0){const c=[];for(let j=0;j<81;j++)if(S.val[j]!==S.sol[j])c.push(j);if(!c.length)return;i=c[Math.random()*c.length|0]}
+  push();S.val[i]=S.sol[i];S.notes[i]=0;S.hints--;
+  for(const p of PEERS[i])S.notes[p]&=~(1<<(S.sol[i]-1));
+  sel=i;after();
+}
+function after(){
+  if(S.val.every((v,i)=>v===S.sol[i])){S.done=true;win()}
+  save();render();
+}
+function win(){
+  const st=loadStore();st.best=st.best||{};st.wins=st.wins||{};
+  const prev=st.best[S.lv],rec=prev==null||S.t<prev;
+  if(rec)st.best[S.lv]=S.t;st.wins[S.lv]=(st.wins[S.lv]||0)+1;
+  try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}
+  const L=LEVELS.find(l=>l.k===S.lv);
+  setTimeout(()=>openSheet(`<h2>クリア！</h2><p>${L.name}・ミス ${S.miss} 回</p><div class="big">${fmt(S.t)}</div><p>${rec?'自己ベスト更新です':'自己ベスト '+fmt(prev)}　/　通算 ${st.wins[S.lv]} 回クリア</p><button class="red" data-act="pick">次の問題へ</button><button class="plain" data-act="close">盤面を見る</button>`),500);
+}
+
+function render(){
+  if(!S)return;
+  const sv=sel>=0?S.val[sel]:0,sr=sel/9|0,sc=sel%9,sb=BX[sel];
+  for(let i=0;i<81;i++){
+    const d=cells[i],v=S.val[i],r=i/9|0,c=i%9;
+    d.classList.toggle('g',!!S.puz[i]);
+    d.classList.toggle('x',i===sel);
+    d.classList.toggle('s',i!==sel&&sv&&v===sv);
+    d.classList.toggle('p',sel>=0&&i!==sel&&!(sv&&v===sv)&&(r===sr||c===sc||BX[i]===sb));
+    d.classList.toggle('e',!!v&&v!==S.sol[i]);
+    if(v){if(d.dataset.v!==String(v)){d.textContent=v;d.dataset.v=v}}
+    else{const m=S.notes[i],key='n'+m+'_'+sv;
+      if(d.dataset.v!==key){d.dataset.v=key;d.innerHTML=m?'<div class="n">'+[1,2,3,4,5,6,7,8,9].map(n=>`<i class="${sv===n?'h':''}">${m>>(n-1)&1?n:''}</i>`).join('')+'</div>':''}}
+    d.setAttribute('aria-label',`${r+1}行${c+1}列 ${v||'空'}`);
+  }
+  const cnt=Array(10).fill(0);S.val.forEach((v,i)=>{if(v&&v===S.sol[i])cnt[v]++});
+  padEl.querySelectorAll('button').forEach(b=>{const n=+b.dataset.n,l=9-cnt[n];b.disabled=l<=0||S.done;b.querySelector('small').textContent=l>0?'残'+l:''});
+  document.body.classList.toggle('memo-on',S.memo);
+  $('tMemo').classList.toggle('on',S.memo);$('memoLbl').textContent=S.memo?'ON':'OFF';
+  $('hintLbl').textContent=S.hints;
+  $('sDiff').textContent=LEVELS.find(l=>l.k===S.lv).name;
+  $('sMiss').textContent=S.miss;
+  const b=best(S.lv);$('sBest').textContent=b==null?'--:--':fmt(b);
+  $('sTime').textContent=fmt(S.t);
+  $('veil').classList.toggle('on',paused);
+}
+
+function openSheet(html){$('card').innerHTML=html;$('sheet').classList.add('on')}
+function closeSheet(){$('sheet').classList.remove('on')}
+function pickSheet(){
+  const st=loadStore();
+  openSheet(`<h2>難易度を選ぶ</h2>`+LEVELS.map(l=>`<button data-lv="${l.k}">${l.name}<span>${st.best?.[l.k]!=null?'最高 '+fmt(st.best[l.k]):l.note}</span></button>`).join('')+(S&&!S.done?'<button class="plain" data-act="close">いまの問題を続ける</button>':''));
+}
+$('sheet').onclick=e=>{
+  if(e.target.id==='sheet'&&S){closeSheet();return}
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.lv){closeSheet();$('card').innerHTML='';setTimeout(()=>newGame(b.dataset.lv),20)}
+  else if(b.dataset.act==='pick')pickSheet();
+  else if(b.dataset.act==='close')closeSheet();
+  else if(b.dataset.act==='restart'){closeSheet();restart()}
+};
+$('bNew').onclick=pickSheet;
+$('bRestart').onclick=()=>openSheet('<h2>やり直しますか？</h2><p>この問題を最初から解き直します。</p><button class="red" data-act="restart">最初から</button><button class="plain" data-act="close">キャンセル</button>');
+$('tUndo').onclick=undo;$('tErase').onclick=erase;$('tHint').onclick=hint;
+$('tMemo').onclick=()=>{if(!S)return;S.memo=!S.memo;save();render()};
+$('bPause').onclick=()=>{if(!S||S.done)return;paused=!paused;render()};
+$('bResume').onclick=()=>{paused=false;render()};
+
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1400)}
+
+addEventListener('keydown',e=>{
+  if($('sheet').classList.contains('on')||!S)return;
+  const k=e.key;
+  if(/^[1-9]$/.test(k))input(+k);
+  else if(k==='Backspace'||k==='Delete'||k==='0')erase();
+  else if(k==='m'||k==='n'){S.memo=!S.memo;render()}
+  else if((e.ctrlKey||e.metaKey)&&k==='z')undo();
+  else{const mv={ArrowUp:-9,ArrowDown:9,ArrowLeft:-1,ArrowRight:1}[k];
+    if(mv!=null){e.preventDefault();const s=sel<0?40:sel;let n=s+mv;
+      if(k==='ArrowLeft'&&s%9===0)n=s+8;if(k==='ArrowRight'&&s%9===8)n=s-8;
+      sel=(n+81)%81;render()}}
+});
+
+setInterval(()=>{if(S&&!S.done&&!paused&&!document.hidden&&!$('sheet').classList.contains('on')){S.t++;$('sTime').textContent=fmt(S.t);if(S.t%5===0)save()}},1000);
+addEventListener('visibilitychange',()=>{if(document.hidden&&S)save()});
+
+const start=d=>{
+  const g=d?.game||loadStore().game;
+  if(g&&g.sol&&g.val){S=g;S.hist=S.hist||[];sel=-1;render()}
+  else{newGame('normal')}
+};
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({game:S}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
