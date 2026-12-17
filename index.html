@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>数独</title>
+<meta name="claude:search" content="スマホで遊べる数独（ナンプレ）。使う手筋で難易度を判定した6段階の問題、手筋を説明するヒント、段位と経験値、今日の一問と連続日数、手筋図鑑、実績で、初心者から上級者まで続けられる。藍色の地に白い盤面、朱色のアクセント。">
 <meta name="theme-color" content="#1f2a6e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -11,35 +13,41 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<title>数独</title>
-<meta name="claude:search" content="スマホで遊べる数独（ナンプレ）パズルゲーム。4段階の難易度から問題を自動生成し、マスをタップして数字を入れていく。メモ入力、元に戻す、ヒント、タイマー、ミス数表示、途中保存に対応。藍色の地に白い盤面、朱色のアクセントのデザイン。Sudoku, number place.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#1f2a6e,#0d1233);--on:#fff;--onm:light-dark(#c9d0ff,#9aa3d8);
---board:light-dark(#fff,#151b45);--ink:light-dark(#141a3a,#eef0ff);--user:light-dark(#2742c9,#8fa8ff);
+--board:light-dark(#fff,#151b45);--ink:light-dark(#141a3a,#eef0ff);--sub:light-dark(#4a527a,#b0b8e8);--user:light-dark(#2742c9,#8fa8ff);
 --line:light-dark(#c9cfe6,#2c3466);--thick:light-dark(#1f2a6e,#7d89d6);
 --peer:light-dark(#eef1ff,#1c2356);--same:light-dark(#cdd5ff,#2c3a8a);--sel:light-dark(#a9b8ff,#3c4fc0);
---red:#ef4b2f;--redbg:light-dark(#ffe3dd,#4a1a1a);--btn:light-dark(#2d3a86,#1b2257);--btn2:light-dark(#3a49a3,#252e6e)}
+--hl:light-dark(#fff0b3,#4a4320);--hl2:light-dark(#ffd3c8,#5a2a22);
+--red:#ef4b2f;--redbg:light-dark(#ffe3dd,#4a1a1a);--btn:light-dark(#2d3a86,#1b2257);--soft:light-dark(#eef1ff,#232b62)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--on);font:16px/1.5 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip;user-select:none;-webkit-user-select:none}
-button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation;background:none}
 button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-main{max-width:1000px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));display:grid;gap:12px}
-header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-h1{margin:0;font-size:34px;line-height:1.05;font-weight:900;letter-spacing:.04em}
+main{max-width:1000px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));display:grid;gap:10px}
+header{display:flex;align-items:center;gap:10px}
+h1{margin:0;font-size:32px;line-height:1.05;font-weight:900;letter-spacing:.04em;white-space:nowrap}
 h1 b{color:var(--red)}
-header .sp{flex:1}
-.pill{background:var(--btn);border-radius:999px;padding:0 16px;height:44px;font-weight:700;font-size:15px}
-.pill.red{background:var(--red);color:#fff}
-.stat{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--onm);flex-wrap:wrap}
+.rank{flex:1;display:grid;gap:4px;text-align:left;background:var(--btn);border-radius:14px;padding:6px 12px;min-height:48px;max-width:320px;margin-left:auto}
+.rank div{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:13px;color:var(--onm)}
+.rank b{font-size:17px;color:#fff}
+.bar{height:6px;border-radius:3px;background:#ffffff2a;overflow:hidden}
+.bar s{display:block;height:100%;background:var(--red);border-radius:3px;text-decoration:none;transition:width .6s}
+.ib{width:48px;height:48px;border-radius:14px;background:var(--btn);display:grid;place-items:center;flex:none}
+.ib svg,.tools svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.stat{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--onm);flex-wrap:wrap}
 .stat .v{color:var(--on);font-weight:700;font-variant-numeric:tabular-nums}
 .stat .sp{flex:1}
-.stat button{width:44px;height:44px;border-radius:50%;background:var(--btn);display:grid;place-items:center}
-.play{display:grid;gap:12px}
+.tag{display:inline-block;background:var(--red);color:#fff;border-radius:8px;padding:0 8px;font-size:13px;font-weight:700}
+.lvname{font-size:18px;font-weight:900;color:#fff}
+#sTime{font-size:20px}
+.stat .ib{width:44px;height:44px;border-radius:50%}
+.play{display:grid;gap:10px}
 @media(min-width:900px){.play{grid-template-columns:minmax(0,560px) minmax(0,1fr);align-items:start}}
 .wrap{position:relative;container-type:inline-size;width:100%;max-width:560px;margin:0 auto}
 #board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));aspect-ratio:1;background:var(--board);border:3px solid var(--thick);border-radius:12px;overflow:hidden;box-shadow:0 12px 40px #0006}
@@ -47,75 +55,114 @@ header .sp{flex:1}
 .c.g{color:var(--ink);font-weight:900}
 .c.br{border-right:2.5px solid var(--thick)}.c.bb{border-bottom:2.5px solid var(--thick)}
 .c.r9{border-right:0}.c.b9{border-bottom:0}
-.c.p{background:var(--peer)}.c.s{background:var(--same)}.c.x{background:var(--sel)}
+.c.p{background:var(--peer)}.c.s{background:var(--same)}.c.h1{background:var(--hl)}.c.h3{background:var(--hl2)}.c.x{background:var(--sel)}
+.c.h2{box-shadow:inset 0 0 0 3px var(--red)}
 .c.e{color:var(--red)}.c.e:not(.x){background:var(--redbg)}
 .c.pop{animation:pop .35s}
 @keyframes pop{50%{transform:scale(1.18)}}
 .n{position:absolute;inset:2px;display:grid;grid-template-columns:repeat(3,1fr);font-size:2.5cqi;font-weight:700;color:light-dark(#5a6290,#a8b0e0);text-align:center;align-items:center}
 .n i{font-style:normal}.n i.h{color:var(--red)}
-#veil{position:absolute;inset:0;border-radius:12px;background:var(--board);color:var(--ink);display:none;place-items:center;text-align:center;font-weight:700}
-#veil.on{display:grid}
-#veil button{margin-top:12px}
-.side{display:grid;gap:12px;width:100%;max-width:560px;margin:0 auto}
-.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.tools button{display:grid;justify-items:center;gap:2px;padding:8px 0;border-radius:14px;background:var(--btn);font-size:13px;font-weight:700;min-height:60px;position:relative}
-.tools svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.veil{position:absolute;inset:0;border-radius:12px;background:var(--board);color:var(--ink);display:none;place-items:center;text-align:center;font-weight:700;padding:20px}
+.veil.on{display:grid}
+.spin{width:40px;height:40px;border:4px solid var(--line);border-top-color:var(--red);border-radius:50%;margin:0 auto 10px;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(1turn)}}
+.side{display:grid;gap:10px;width:100%;max-width:560px;margin:0 auto}
+#hp{display:none;background:var(--board);color:var(--ink);border-radius:16px;padding:12px 14px;border-left:6px solid var(--red);gap:8px}
+@media(max-width:899px){.hint-on .tools,.hint-on #pad,.hint-on .acts{display:none}}
+#hp.on{display:grid}
+#hp p{margin:0;font-size:15px;line-height:1.6}
+#hp .pre{font-size:14px;color:var(--sub);border-bottom:1px dashed var(--line);padding-bottom:6px}
+#hp .row{display:flex;gap:8px;flex-wrap:wrap}
+#hp .row button{height:44px;border-radius:12px;padding:0 16px;background:var(--soft);font-weight:700}
+#hp .row button.red{background:var(--red);color:#fff}
+.tools{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.tools button{display:grid;justify-items:center;gap:2px;padding:8px 0;border-radius:14px;background:var(--btn);font-size:12px;font-weight:700;min-height:58px;position:relative}
 .tools button.on{background:var(--red);color:#fff}
-.tools small{position:absolute;top:4px;right:8px;font-size:11px;background:#fff3;border-radius:8px;padding:0 6px}
+.tools small{position:absolute;top:3px;right:6px;font-size:10px;background:#fff3;border-radius:8px;padding:0 5px}
 #pad{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}
-@media(min-width:900px){#pad{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#pad button{height:76px;font-size:34px}}
-#pad button{height:62px;border-radius:12px;background:var(--board);color:var(--user);font-size:min(8vw,32px);font-weight:900;display:grid;place-items:center;line-height:1;padding:4px 0;box-shadow:0 3px 0 #0004}
-#pad button small{font-size:11px;color:light-dark(#6a7299,#9aa3d8);font-weight:700}
+@media(min-width:900px){#pad{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#pad button{height:72px!important;font-size:34px!important}}
+#pad button{height:60px;border-radius:12px;background:var(--board);color:var(--user);font-size:min(8vw,32px);font-weight:900;display:grid;place-items:center;line-height:1;padding:4px 0;box-shadow:0 3px 0 #0004}
+#pad button small{font-size:10px;color:light-dark(#6a7299,#9aa3d8);font-weight:700}
 #pad button:disabled{opacity:.25;cursor:default}
 #pad button:active:not(:disabled){transform:translateY(2px);box-shadow:none}
 .memo-on #pad button{color:var(--red)}
-.foot{font-size:13px;color:var(--onm);text-align:center}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.acts button{min-height:56px;border-radius:16px;background:var(--btn);font-weight:700;display:grid;place-items:center;line-height:1.2;padding:6px}
+.acts button.red{background:var(--red);color:#fff}
+.acts small{font-size:12px;font-weight:500;opacity:.85}
 #sheet{position:fixed;inset:0;background:#0009;display:none;align-items:end;justify-content:center;z-index:9;padding:12px}
 #sheet.on{display:flex}
 @media(min-width:600px){#sheet{align-items:center}}
-.card{background:var(--board);color:var(--ink);border-radius:20px;padding:22px 18px;width:100%;max-width:420px;display:grid;gap:10px;text-align:center}
-.card h2{margin:0 0 4px;font-size:32px;line-height:1.1;font-weight:900}
-.card p{margin:0;color:light-dark(#4a527a,#b0b8e8)}
-.card .big{font-size:44px;font-weight:900;color:var(--red);line-height:1.1;font-variant-numeric:tabular-nums}
-.card button{height:52px;border-radius:14px;background:light-dark(#eef1ff,#232b62);font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:space-between;padding:0 18px}
-.card button span{font-size:13px;color:light-dark(#6a7299,#9aa3d8);font-weight:500}
-.card button.red{background:var(--red);color:#fff;justify-content:center}
-.card button.plain{background:none;justify-content:center;color:light-dark(#4a527a,#b0b8e8)}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000c;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:10}
+.card{background:var(--board);color:var(--ink);border-radius:20px;padding:20px 16px calc(16px + env(safe-area-inset-bottom));width:100%;max-width:460px;display:grid;gap:10px;max-height:88vh;overflow:auto;user-select:text;-webkit-user-select:text}
+.card h2{margin:0;font-size:28px;line-height:1.15;font-weight:900;text-align:center}
+.card h3{margin:8px 0 0;font-size:17px;font-weight:900}
+.card p{margin:0;color:var(--sub);font-size:15px}
+.card .c1{text-align:center}
+.card .big{font-size:44px;font-weight:900;color:var(--red);line-height:1.1;font-variant-numeric:tabular-nums;text-align:center}
+.card button.opt{min-height:56px;border-radius:14px;background:var(--soft);font-weight:700;font-size:17px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;padding:8px 16px;text-align:left}
+.card button.opt span{font-size:13px;color:var(--sub);font-weight:500;grid-column:1/-1}
+.card button.opt em{font-style:normal;font-size:13px;color:var(--sub);font-weight:500}
+.card button.opt:disabled{opacity:.5;cursor:default}
+.card button.red{min-height:52px;border-radius:14px;background:var(--red);color:#fff;font-weight:700;font-size:17px}
+.card button.plain{min-height:44px;color:var(--sub);font-weight:700}
+.news{background:var(--soft);border-radius:14px;padding:10px 14px;display:grid;gap:4px;font-size:15px}
+.news b{color:var(--red)}
+.tech{border-top:1px solid var(--line);padding:10px 0;display:grid;gap:2px}
+.tech b{font-size:16px}.tech p{font-size:14px}
+.tech small{font-size:12px;font-weight:700;color:var(--sub)}
+.tech small.ok{color:var(--red)}
+.grid2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.grid2 div{background:var(--soft);border-radius:12px;padding:8px;text-align:center;font-size:12px;color:var(--sub)}
+.grid2 b{display:block;font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums}
+.lvrow{display:grid;grid-template-columns:4em 1fr auto auto;gap:8px;font-size:14px;padding:6px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.ach{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ach div{border-radius:12px;padding:8px 10px;background:var(--soft);font-size:12px;color:var(--sub)}
+.ach div b{display:block;font-size:14px;color:var(--ink)}
+.ach div.off{opacity:.45}
+.ach div.on{box-shadow:inset 0 0 0 2px var(--red)}
+.set{display:flex;align-items:center;gap:12px;min-height:52px;border-top:1px solid var(--line);font-size:15px;cursor:pointer}
+.set input{width:24px;height:24px;accent-color:var(--red);flex:none}
+.set span small{display:block;color:var(--sub);font-size:13px}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#000d;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:10;white-space:nowrap}
 #toast.on{opacity:1}
-@media(prefers-reduced-motion:reduce){.c.pop{animation:none}#toast{transition:none}}
+@media(prefers-reduced-motion:reduce){.c.pop,.spin{animation:none}#toast,.bar s{transition:none}}
 </style>
 </head>
 <body>
 <main>
   <header>
     <h1>数<b>独</b></h1>
-    <span class="sp"></span>
-    <button class="pill" id="bRestart">やり直し</button>
-    <button class="pill red" id="bNew">新しい問題</button>
+    <button class="rank" id="bRank" aria-label="記録と実績"><div><b id="rkName">10級</b><span id="rkNext"></span></div><div class="bar"><s id="rkBar" style="width:0"></s></div></button>
+    <button class="ib" id="bMenu" aria-label="メニュー"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   </header>
   <div class="stat">
-    <span>難易度 <span class="v" id="sDiff">-</span></span>
-    <span>ミス <span class="v" id="sMiss">0</span></span>
-    <span>最高 <span class="v" id="sBest">--:--</span></span>
+    <span class="lvname" id="sLv">-</span><span class="tag" id="sDaily" hidden>今日の一問</span>
+    <span id="sMissW">ミス <span class="v" id="sMiss">0</span></span>
+    <span>ヒント <span class="v" id="sHint">0</span></span>
     <span class="sp"></span>
-    <span class="v" id="sTime" style="font-size:20px">00:00</span>
-    <button id="bPause" aria-label="一時停止"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+    <span class="v" id="sTime">00:00</span>
+    <button class="ib" id="bPause" aria-label="一時停止"><svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
   </div>
   <div class="play">
     <div class="wrap">
       <div id="board" role="grid" aria-label="数独の盤面"></div>
-      <div id="veil"><div>一時停止中<br><button class="pill red" id="bResume">再開する</button></div></div>
+      <div class="veil" id="vPause"><div>一時停止中<br><span class="tag" style="font-size:16px;padding:10px 22px;margin-top:12px;border-radius:12px">タップで再開</span></div></div>
+      <div class="veil" id="vGen"><div><div class="spin"></div>問題を作成中…<br><small style="font-weight:500">使う手筋を確かめています</small></div></div>
     </div>
     <div class="side">
+      <div id="hp" aria-live="polite"></div>
       <div class="tools">
         <button id="tUndo"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>戻す</button>
         <button id="tErase"><svg viewBox="0 0 24 24"><path d="M20 20H8l-5-5L14 4l7 7-8 8"/><path d="m9 9 7 7"/></svg>消す</button>
         <button id="tMemo"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>メモ<small id="memoLbl">OFF</small></button>
-        <button id="tHint"><svg viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2Z"/></svg>ヒント<small id="hintLbl">3</small></button>
+        <button id="tAuto"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 8h.01M12 8h.01M16 8h.01M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01"/></svg>自動メモ</button>
+        <button id="tHint"><svg viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2Z"/></svg>ヒント</button>
       </div>
       <div id="pad"></div>
-      <div class="foot">マスを選んで数字をタップ。メモONで候補を書き込めます。</div>
+      <div class="acts">
+        <button id="bDaily"><span>今日の一問</span><small id="dSub"></small></button>
+        <button class="red" id="bNew"><span>新しい問題</span><small id="nSub"></small></button>
+      </div>
     </div>
   </div>
 </main>
@@ -123,196 +170,354 @@ header .sp{flex:1}
 <div id="sheet" role="dialog" aria-modal="true"><div class="card" id="card"></div></div>
 <div id="toast"></div>
 
+<script src="solver.js"></script>
 <script>
 {
-const LEVELS=[
-  {k:'easy',name:'やさしい',clues:40,note:'はじめての方に'},
-  {k:'normal',name:'ふつう',clues:33,note:'ちょうどいい手ごたえ'},
-  {k:'hard',name:'むずかしい',clues:28,note:'じっくり考えたい時に'},
-  {k:'expert',name:'達人',clues:24,note:'最少ヒントに挑戦'}];
+const X=window.Sudoku;
 const KEY='sudoku-oka-v1';
-const BX=[...Array(81).keys()].map(i=>(Math.floor(i/27))*3+Math.floor(i%9/3));
-const PEERS=[...Array(81).keys()].map(i=>{const r=Math.floor(i/9),c=i%9,s=new Set();for(let j=0;j<81;j++)if(j!==i&&(Math.floor(j/9)===r||j%9===c||BX[j]===BX[i]))s.add(j);return[...s]});
-const pc=m=>{let n=0;while(m){m&=m-1;n++}return n};
-const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const LV=[null,
+  {k:'intro',name:'入門',xp:10,desc:'ブロックの中だけ見れば解ける'},
+  {k:'easy',name:'初級',xp:20,desc:'列・行も見て、入る数字を探す'},
+  {k:'normal',name:'中級',xp:35,desc:'候補を絞る「ブロックと列の関係」が登場'},
+  {k:'hard',name:'上級',xp:55,desc:'「予約（ペア・3つ組）」が必要'},
+  {k:'expert',name:'達人',xp:80,desc:'X-Wing・XY-Wingなどの上級手筋'},
+  {k:'master',name:'名人',xp:120,desc:'ソードフィッシュ・XYZ-Wingまで使う最難関'}];
+const TI={
+  full:{n:'あと1マス',d:'列・行・ブロックのどれかで空きが1マスだけなら、足りない数字がそこに入ります。'},
+  hsb:{n:'ブロックの消去法',d:'ブロックの中で、ある数字が入れるマスを探します。同じ列・行にその数字があるマスには入れません。残りが1マスならそこに決まります。'},
+  hsl:{n:'列・行の消去法',d:'同じ考え方を列や行で使います。ある列（行）で、その数字が入れるマスが1つだけならそこに決まります。'},
+  ns:{n:'マスの候補が1つ',d:'1つのマスから見える列・行・ブロックに8種類の数字が出ていれば、そのマスは残りの1つに決まります。'},
+  point:{n:'ブロックから列・行へ',d:'ブロックの中で、ある数字の候補が1本の列（行）の上にだけ並んでいれば、その列のブロックの外のマスにはその数字が入りません。'},
+  claim:{n:'列・行からブロックへ',d:'列（行）の中で、ある数字の候補が1つのブロックの中だけにあれば、そのブロックのほかのマスにはその数字が入りません。'},
+  np:{n:'予約（ペア）',d:'同じ列・行・ブロックの2マスの候補が、どちらも同じ2つの数字だけなら、その2つはそこで使われます。ほかのマスから候補を消せます。'},
+  hp:{n:'隠れた予約（ペア）',d:'2つの数字が入れる場所が、どちらも同じ2マスだけなら、その2マスにはほかの数字は入りません。'},
+  nt:{n:'予約（3つ組）',d:'3マスの候補が合わせて3種類の数字だけなら、その3つはそこで使われます。ほかのマスから消せます。'},
+  ht:{n:'隠れた予約（3つ組）',d:'3つの数字が入れる場所が同じ3マスだけなら、その3マスにはほかの数字は入りません。'},
+  xw:{n:'X-Wing',d:'ある数字が、2本の行でそれぞれ同じ2本の列にしか入れないとき、四角形の対角どちらかに入ります。その2本の列のほかのマスからは消せます（行と列を入れ替えても同じ）。'},
+  yw:{n:'XY-Wing',d:'候補がAB・AC・BCの3マス。真ん中のABがAでもBでも、端のどちらかがCになります。端の2マスの両方から見えるマスにCは入りません。'},
+  sf:{n:'ソードフィッシュ',d:'X-Wingを3本に広げた形です。ある数字が3本の行で同じ3本の列にしか入れないなら、その3本の列のほかのマスから消せます。'},
+  xyz:{n:'XYZ-Wing',d:'候補ABCのマスと、それが見えるAC・BCの2マス。どの場合でもどれかがCになるので、3マス全部から見えるマスにCは入りません。'},
+  nq:{n:'予約（4つ組）',d:'4マスの候補が合わせて4種類の数字だけなら、ほかのマスからその4つを消せます。'}};
+const TLV=Object.fromEntries(X.TECH.map(t=>[t.k,t.lv]));
+const RANKS=[[0,'10級'],[30,'9級'],[70,'8級'],[120,'7級'],[190,'6級'],[280,'5級'],[400,'4級'],[550,'3級'],[750,'2級'],[1000,'1級'],[1300,'初段'],[1700,'二段'],[2200,'三段'],[2800,'四段'],[3500,'五段'],[4300,'六段'],[5200,'七段'],[6200,'八段'],[7400,'九段'],[9000,'数独マスター']];
+const W=(s,l)=>s.wins[LV[l].k]||0;
+const MAIN_T=['full','hsb','hsl','ns','point','claim','np','hp','nt','xw','yw','sf','xyz'];
+const ACH=[
+  ['first','はじめの一歩','はじめてクリア',s=>s.total>=1],
+  ['c10','10問クリア','合計10問',s=>s.total>=10],
+  ['c50','50問クリア','合計50問',s=>s.total>=50],
+  ['c100','100問クリア','合計100問',s=>s.total>=100],
+  ['c300','300問クリア','合計300問',s=>s.total>=300],
+  ['nomiss','ノーミス','ミスなしでクリア',(s,g)=>g.miss===0&&s.set.check],
+  ['nohint','自力で解く','中級以上をヒントなしで',(s,g)=>g.hints===0&&g.lv>=3],
+  ['l3','中級デビュー','中級をクリア',s=>W(s,3)>0],
+  ['l4','上級デビュー','上級をクリア',s=>W(s,4)>0],
+  ['l5','達人の仲間入り','達人をクリア',s=>W(s,5)>0],
+  ['l6','名人位','名人をクリア',s=>W(s,6)>0],
+  ['fast2','スピードスター','初級を5分以内',(s,g)=>g.lv===2&&g.t<=300],
+  ['fast4','上級を15分以内','上級を15分以内',(s,g)=>g.lv===4&&g.t<=900],
+  ['pure','メモは自分で','自動メモなしで達人以上',(s,g)=>g.lv>=5&&!g.auto],
+  ['d3','3日連続','今日の一問を3日連続',s=>s.daily.streak>=3],
+  ['d7','1週間連続','今日の一問を7日連続',s=>s.daily.streak>=7],
+  ['d30','30日連続','今日の一問を30日連続',s=>s.daily.streak>=30],
+  ['allt','手筋コンプリート','主な手筋を全部使ってクリア',s=>MAIN_T.every(k=>s.techs[k])]];
+const BOXN=['左上','上','右上','左','中央','右','左下','下','右下'];
+const uName=u=>u<9?`上から${u+1}行目`:u<18?`左から${u-8}列目`:`${BOXN[u-18]}のブロック`;
+const cName=i=>`${(i/9|0)+1}行${i%9+1}列`;
+const dsTxt=m=>X.dig(m).join('・');
+const fmt=s=>String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+const today=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 
-function search(g,limit,rnd){
-  const R=Array(9).fill(0),C=Array(9).fill(0),X=Array(9).fill(0);
-  for(let i=0;i<81;i++)if(g[i]){const m=1<<(g[i]-1);R[i/9|0]|=m;C[i%9]|=m;X[BX[i]]|=m}
-  let count=0;
-  const rec=()=>{
-    let best=-1,bm=0,bc=10;
-    for(let i=0;i<81;i++)if(!g[i]){const m=~(R[i/9|0]|C[i%9]|X[BX[i]])&511,n=pc(m);if(n<bc){bc=n;best=i;bm=m;if(n<2)break}}
-    if(best<0){count++;return count>=limit}
-    if(!bc)return false;
-    const ds=[];for(let d=0;d<9;d++)if(bm>>d&1)ds.push(d);
-    if(rnd)shuf(ds);
-    const r=best/9|0,c=best%9,x=BX[best];
-    for(const d of ds){const m=1<<d;g[best]=d+1;R[r]|=m;C[c]|=m;X[x]|=m;
-      if(rec())return true;
-      R[r]&=~m;C[c]&=~m;X[x]&=~m}
-    g[best]=0;return false};
-  rec();return count;
+/* ---- 保存データ ---- */
+let st;
+try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch{st={}}
+st.best=st.best||{};st.wins=st.wins||{};st.xp=st.xp||0;st.total=st.total||0;st.techs=st.techs||{};st.seen=st.seen||{};st.ach=st.ach||{};
+st.daily=st.daily||{last:'',streak:0,top:0,done:{}};st.set=Object.assign({check:true,same:true,auto:true},st.set||{});
+if(st.v!==2){ // 旧バージョンからの引き継ぎ
+  const old={easy:2,normal:3,hard:4,expert:5};
+  const w=st.wins;let t=0;for(const k in w){t+=w[k];const l=old[k];if(l)st.xp+=w[k]*LV[l].xp}
+  st.total=Math.max(st.total,t);
+  if(st.game&&!st.game.v){const g=st.game;g.lv=old[g.lv]||3;g.hints=0;g.used=X.grade(g.puz).used;g.v=2;g.auto=false}
+  if(t>0){st.base=2;st.onboard=1}
+  st.v=2;
 }
-function generate(clues){
-  const sol=Array(81).fill(0);search(sol,1,true);
-  const p=sol.slice();let left=81;
-  for(const i of shuf([...Array(41).keys()])){
-    if(left<=clues)break;
-    const j=80-i,pair=i===j?[i]:[i,j];
-    const keep=pair.map(k=>p[k]);pair.forEach(k=>p[k]=0);
-    if(search(p.slice(),2,false)===1)left-=pair.length;else pair.forEach((k,n)=>p[k]=keep[n]);
-  }
-  for(const i of shuf([...Array(81).keys()])){
-    if(left<=clues)break;if(!p[i])continue;
-    const k=p[i];p[i]=0;
-    if(search(p.slice(),2,false)===1)left--;else p[i]=k;
-  }
-  return{puzzle:p,sol,left};
-}
-function generateBest(clues){
-  let b=null;const t0=performance.now();
-  do{const g=generate(clues);if(!b||g.left<b.left)b=g}while(b.left>clues&&performance.now()-t0<1500);
-  return b;
-}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
+const maxLv=()=>{let m=st.base||1;for(let l=1;l<6;l++)if(W(st,l)>=3)m=Math.max(m,l+1);return m};
+const rankOf=xp=>{let i=0;while(i+1<RANKS.length&&xp>=RANKS[i+1][0])i++;return i};
+const streakNow=()=>st.daily.last===today()||st.daily.last===today(-1)?st.daily.streak:0;
+const dailyLv=()=>Math.min([5,2,2,3,3,4,4][new Date().getDay()],maxLv()+1,6);
 
-let S=null,sel=-1,paused=false,timer=null;
+let S=st.game||null,sel=-1,paused=false,busy=false,HL=null;
 const $=id=>document.getElementById(id);
-const boardEl=$('board'),padEl=$('pad');
-const cells=[];
+const boardEl=$('board'),padEl=$('pad'),cells=[];
 for(let i=0;i<81;i++){const d=document.createElement('div'),r=i/9|0,c=i%9;
   d.className='c'+(c%3===2&&c<8?' br':'')+(r%3===2&&r<8?' bb':'')+(c===8?' r9':'')+(r===8?' b9':'');
   d.setAttribute('role','gridcell');d.onpointerdown=e=>{e.preventDefault();select(i)};boardEl.appendChild(d);cells.push(d)}
 padEl.innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}">${n}<small></small></button>`).join('');
 padEl.onclick=e=>{const b=e.target.closest('button');if(b)input(+b.dataset.n)};
 
-const fmt=s=>String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
-function loadStore(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return{}}}
-function save(){try{const st=loadStore();st.game=S;localStorage.setItem(KEY,JSON.stringify(st))}catch{}}
-function best(k){return loadStore().best?.[k]}
-
-function newGame(lv){
-  const L=LEVELS.find(l=>l.k===lv)||LEVELS[1];
-  const{puzzle,sol}=generateBest(L.clues);
-  S={lv:L.k,puz:puzzle,sol,val:puzzle.slice(),notes:Array(81).fill(0),miss:0,t:0,hints:3,memo:false,done:false,hist:[]};
-  sel=puzzle.findIndex(v=>!v);paused=false;save();render();
+/* ---- ゲーム開始 ---- */
+function newGame(lv,daily){
+  if(busy)return;busy=true;closeSheet();hideHint();$('vGen').classList.add('on');
+  setTimeout(()=>{
+    const date=today();
+    const r=daily?X.make(lv,X.rng(X.hash('daily'+date+'-'+lv)),1e9,80):X.make(lv,Math.random,lv>=5?6000:3000);
+    S={v:2,lv,puz:r.puz,sol:r.sol,val:r.puz.slice(),notes:Array(81).fill(0),miss:0,t:0,hints:0,memo:false,done:false,hist:[],used:r.used,daily:daily?date:null,auto:false};
+    st.game=S;sel=-1;paused=false;busy=false;save();$('vGen').classList.remove('on');render();
+    introNew();
+  },40);
 }
-function restart(){if(!S)return;Object.assign(S,{val:S.puz.slice(),notes:Array(81).fill(0),miss:0,t:0,hints:3,done:false,hist:[]});paused=false;save();render()}
+function introNew(){
+  const nw=Object.keys(S.used).filter(k=>!st.seen[k]).sort((a,b)=>TLV[a]-TLV[b]);
+  if(!nw.length)return;
+  nw.forEach(k=>st.seen[k]=1);save();
+  openSheet(`<h2>新しい手筋</h2><p class="c1">この問題では、次の考え方を使います。</p>`+
+    nw.map(k=>`<div class="news"><b>${TI[k].n}</b>${TI[k].d}</div>`).join('')+
+    `<p class="c1" style="font-size:13px">困ったら「ヒント」で盤面の実例を見られます。</p><button class="red" data-act="close">はじめる</button>`);
+}
+function restart(){Object.assign(S,{val:S.puz.slice(),notes:Array(81).fill(0),miss:0,t:0,hints:0,done:false,hist:[],auto:false});paused=false;hideHint();save();render()}
 
-function push(){S.hist.push([S.val.slice(),S.notes.slice()]);if(S.hist.length>150)S.hist.shift()}
-function select(i){if(paused||!S)return;sel=i;render()}
+/* ---- 入力 ---- */
+const push=()=>{S.hist.push([S.val.slice(),S.notes.slice()]);if(S.hist.length>150)S.hist.shift()};
+const canEdit=()=>S&&!S.done&&!paused&&!busy;
+function select(i){if(!S||paused||busy)return;sel=i;render()}
 function input(n){
-  if(!S||S.done||paused||sel<0||S.puz[sel])return;
-  if(S.memo){
-    if(S.val[sel])return;
-    push();S.notes[sel]^=1<<(n-1);
-  }else{
+  if(!canEdit()||sel<0||S.puz[sel])return;
+  if(S.memo){if(S.val[sel])return;push();S.notes[sel]^=1<<(n-1)}
+  else{
     if(S.val[sel]===n)return;
     push();S.val[sel]=n;S.notes[sel]=0;
-    if(n!==S.sol[sel]){S.miss++;toast('ちがう数字です')}
-    else{for(const p of PEERS[sel])S.notes[p]&=~(1<<(n-1));
-      cells[sel].classList.remove('pop');void cells[sel].offsetWidth;cells[sel].classList.add('pop')}
+    const ok=n===S.sol[sel];
+    if(!ok&&st.set.check){S.miss++;toast('ちがう数字です')}
+    if(st.set.auto&&(ok||!st.set.check))for(const p of X.PEERS[sel])S.notes[p]&=~(1<<(n-1));
+    if(ok||!st.set.check){cells[sel].classList.remove('pop');void cells[sel].offsetWidth;cells[sel].classList.add('pop')}
   }
-  after();
+  hideHint();after();
 }
-function erase(){if(!S||S.done||paused||sel<0||S.puz[sel])return;if(!S.val[sel]&&!S.notes[sel])return;push();S.val[sel]=0;S.notes[sel]=0;after()}
-function undo(){if(!S||S.done||paused||!S.hist.length)return;[S.val,S.notes]=S.hist.pop();after()}
-function hint(){
-  if(!S||S.done||paused)return;
-  if(S.hints<=0){toast('ヒントは使い切りました');return}
-  let i=sel>=0&&S.val[sel]!==S.sol[sel]?sel:-1;
-  if(i<0){const c=[];for(let j=0;j<81;j++)if(S.val[j]!==S.sol[j])c.push(j);if(!c.length)return;i=c[Math.random()*c.length|0]}
-  push();S.val[i]=S.sol[i];S.notes[i]=0;S.hints--;
-  for(const p of PEERS[i])S.notes[p]&=~(1<<(S.sol[i]-1));
-  sel=i;after();
+function erase(){if(!canEdit()||sel<0||S.puz[sel])return;if(!S.val[sel]&&!S.notes[sel])return;push();S.val[sel]=0;S.notes[sel]=0;after()}
+function undo(){if(!canEdit()||!S.hist.length)return;[S.val,S.notes]=S.hist.pop();hideHint();after()}
+function autoMemo(){
+  if(!canEdit())return;push();const c=X.cands(S.val);
+  for(let i=0;i<81;i++)if(!S.val[i])S.notes[i]=c[i];S.auto=true;after();toast('候補をすべてメモしました');
 }
 function after(){
-  if(S.val.every((v,i)=>v===S.sol[i])){S.done=true;win()}
+  if(S.val.every((v,i)=>v===S.sol[i])){S.done=true;hideHint();win()}
+  else if(S.val.every(v=>v)&&!st.set.check)toast('どこかに間違いがあります');
   save();render();
 }
+
+/* ---- ヒント ---- */
+function stepMsg(s,pre){
+  const n=s.cells?s.cells.length:0;
+  switch(s.k){
+    case 'full':return`${uName(s.u)}で空いているのはこのマスだけ。足りない数字は「${s.p[1]}」です。`;
+    case 'hsb':case 'hsl':return`${uName(s.u)}の中で「${s.p[1]}」が入れるのはこのマスだけです。${pre?`ほかのマスは、すでにある「${s.p[1]}」に邪魔されているか、上の整理で候補から消えています。`:`ほかのマスは、同じ列・行・ブロックにある「${s.p[1]}」に邪魔されています。`}`;
+    case 'ns':{const o=[...new Set(s.cells.map(i=>S.val[i]))].sort().join('・');return pre?`このマスから見える数字（${o}）と、上の整理で消えた候補を除くと、残るのは「${s.p[1]}」だけです。`:`このマスから見える列・行・ブロックに ${o} がすでにあります。残る数字は「${s.p[1]}」だけです。`}
+    case 'point':return`${uName(s.u)}では「${s.d}」の候補が${uName(s.u2)}の上だけにあります。なので${uName(s.u2)}の、ブロックの外のマスから「${s.d}」を消せます。`;
+    case 'claim':return`${uName(s.u)}では「${s.d}」の候補が${uName(s.u2)}の中だけにあります。なので${uName(s.u2)}のほかのマスから「${s.d}」を消せます。`;
+    case 'np':case 'nt':case 'nq':return`${uName(s.u)}の${n}マス（色つき）は候補が「${dsTxt(s.ds)}」だけです。この数字はそこで使われるので、${uName(s.u)}のほかのマスから消せます。`;
+    case 'hp':case 'ht':return`${uName(s.u)}で「${dsTxt(s.ds)}」が入れるのは同じ${n}マス（色つき）だけです。そのマスからほかの候補を消せます。`;
+    case 'xw':case 'sf':{const k=s.base[0]<9?'列':'行';return`「${s.d}」は${s.base.map(uName).join('、')}で、どれも同じ${s.base.length}本の${k}にしか入れません。その${k}のほかのマスから「${s.d}」を消せます。`}
+    case 'yw':case 'xyz':return`色つきの3マス（${s.cells.map(cName).join('、')}）が${TI[s.k].n}の形です。どの場合でもどれかが「${s.d}」になるので、全部から見えるマスの「${s.d}」を消せます。`;
+  }
+  return'';
+}
+function hint(){
+  if(!canEdit())return;
+  const wrong=[];for(let i=0;i<81;i++)if(S.val[i]&&S.val[i]!==S.sol[i])wrong.push(i);
+  S.hints++;save();
+  if(wrong.length){
+    HL={a:new Set(wrong),b:new Set(),t:-1};
+    showHint(`<b class="tag">見直し</b><p>間違っている数字が${wrong.length}つあります。色のついたマスを見直しましょう。</p><div class="row"><button class="red" data-h="fix">間違いを消す</button><button data-h="close">閉じる</button></div>`);
+    render();return;
+  }
+  const h=X.hint(S.val);
+  if(!h.step){
+    const e=[];for(let i=0;i<81;i++)if(!S.val[i])e.push(i);const i=e[Math.random()*e.length|0];
+    HL={a:new Set(),b:new Set(),t:i,d:S.sol[i]};sel=i;
+    showHint(`<p>ここから先は、さらに高度な手筋が必要です。1マス答えを入れましょう。</p><div class="row"><button class="red" data-h="put">答えを入れる</button><button data-h="close">閉じる</button></div>`);
+    render();return;
+  }
+  const s=h.step,[i,d]=s.p;
+  let top=null;for(const p of h.pre)if(!top||TLV[p.k]>=TLV[top.k])top=p;
+  const names=[...new Set(h.pre.map(p=>TI[p.k].n))];
+  HL={a:new Set(s.k==='ns'?s.cells:s.cells.filter(j=>!S.val[j])),b:new Set(top?top.cells:[]),t:i,d};sel=i;
+  showHint(`<div><b class="tag">${top?TI[top.k].n:TI[s.k].n}</b></div>`+
+    (top?`<p class="pre">まず候補を整理します（${h.pre.length}回${names.length>1?`・使う手筋：${names.join('、')}`:''}）。一番のポイント：${stepMsg(top)}</p><p>その結果、${stepMsg(s,true)}</p>`:`<p>${stepMsg(s)}</p>`)+
+    `<div class="row"><button class="red" data-h="put">答えを入れる</button><button data-h="close">閉じる</button></div>`);
+  render();
+}
+function showHint(h){$('hp').innerHTML=h;$('hp').classList.add('on');document.body.classList.add('hint-on')}
+function hideHint(){HL=null;$('hp').classList.remove('on');document.body.classList.remove('hint-on')}
+$('hp').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.h;
+  if(a==='put'&&HL&&HL.t>=0){const i=HL.t,d=HL.d;sel=i;const m=S.memo;S.memo=false;hideHint();input(d);S.memo=m;render()}
+  else if(a==='fix'){push();for(const i of HL.a)S.val[i]=0;hideHint();after()}
+  else{hideHint();render()}};
+
+/* ---- クリア ---- */
 function win(){
-  const st=loadStore();st.best=st.best||{};st.wins=st.wins||{};
-  const prev=st.best[S.lv],rec=prev==null||S.t<prev;
-  if(rec)st.best[S.lv]=S.t;st.wins[S.lv]=(st.wins[S.lv]||0)+1;
-  try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}
-  const L=LEVELS.find(l=>l.k===S.lv);
-  setTimeout(()=>openSheet(`<h2>クリア！</h2><p>${L.name}・ミス ${S.miss} 回</p><div class="big">${fmt(S.t)}</div><p>${rec?'自己ベスト更新です':'自己ベスト '+fmt(prev)}　/　通算 ${st.wins[S.lv]} 回クリア</p><button class="red" data-act="pick">次の問題へ</button><button class="plain" data-act="close">盤面を見る</button>`),500);
+  const k=LV[S.lv].k,beforeLv=maxLv(),beforeRk=rankOf(st.xp);
+  let xp=LV[S.lv].xp,bon=[];
+  if(S.miss===0&&st.set.check){xp*=1.2;bon.push('ノーミス')}
+  if(S.hints===0){xp*=1.2;bon.push('ヒントなし')}else xp*=Math.max(.4,1-.15*S.hints);
+  if(S.daily){xp*=1.5;bon.push('今日の一問')}
+  xp=Math.round(xp);st.xp+=xp;st.total++;st.wins[k]=(st.wins[k]||0)+1;
+  const prev=st.best[k],rec=prev==null||S.t<prev;if(rec)st.best[k]=S.t;
+  for(const t in S.used)st.techs[t]=(st.techs[t]||0)+1;
+  if(S.daily&&!st.daily.done[S.daily]){
+    st.daily.streak=st.daily.last===today(-1)||st.daily.last===S.daily?st.daily.streak+(st.daily.last===S.daily?0:1):1;
+    st.daily.last=S.daily;st.daily.done[S.daily]=1;st.daily.top=Math.max(st.daily.top,st.daily.streak);
+  }
+  const newA=ACH.filter(a=>!st.ach[a[0]]&&a[3](st,S));newA.forEach(a=>st.ach[a[0]]=today());
+  const afterLv=maxLv(),afterRk=rankOf(st.xp);save();
+  const news=[];
+  if(afterRk>beforeRk)news.push(`<b>昇段・昇級！</b>${RANKS[afterRk][1]}になりました`);
+  if(afterLv>beforeLv)news.push(`<b>${LV[afterLv].name}が解放されました</b>${LV[afterLv].desc}`);
+  newA.forEach(a=>news.push(`<b>実績：${a[1]}</b>${a[2]}`));
+  setTimeout(()=>openSheet(`<h2>クリア！</h2><p class="c1">${LV[S.lv].name}${S.daily?'・今日の一問':''}　ミス ${S.miss}・ヒント ${S.hints}</p><div class="big">${fmt(S.t)}</div>
+    <p class="c1">${rec?'自己ベスト更新':'自己ベスト '+fmt(prev)}　/　経験値 +${xp}${bon.length?'（'+bon.join('・')+'）':''}</p>
+    ${news.map(n=>`<div class="news">${n}</div>`).join('')}
+    <button class="red" data-act="again">次の問題（${LV[S.lv].name}）</button><button class="opt" data-act="pick">難易度を選ぶ</button><button class="plain" data-act="close">盤面を見る</button>`),500);
 }
 
+/* ---- 表示 ---- */
 function render(){
+  const rk=rankOf(st.xp),cur=RANKS[rk],nx=RANKS[rk+1];
+  $('rkName').textContent=cur[1];
+  $('rkNext').textContent=nx?`次の${nx[1]}まで ${nx[0]-st.xp}`:`経験値 ${st.xp}`;
+  $('rkBar').style.width=(nx?(st.xp-cur[0])/(nx[0]-cur[0])*100:100)+'%';
+  const sk=streakNow();
+  $('dSub').textContent=(st.daily.done[today()]?'クリア済み':LV[dailyLv()].name)+(sk?`・${sk}日連続`:'');
   if(!S)return;
-  const sv=sel>=0?S.val[sel]:0,sr=sel/9|0,sc=sel%9,sb=BX[sel];
+  $('nSub').textContent=LV[S.lv].name;
+  const sv=sel>=0&&st.set.same?S.val[sel]:0,sr=sel/9|0,sc=sel%9,sb=X.CU[sel]?.[2];
   for(let i=0;i<81;i++){
-    const d=cells[i],v=S.val[i],r=i/9|0,c=i%9;
+    const d=cells[i],v=S.val[i],r=i/9|0,c=i%9,same=sv&&v===sv;
     d.classList.toggle('g',!!S.puz[i]);
     d.classList.toggle('x',i===sel);
-    d.classList.toggle('s',i!==sel&&sv&&v===sv);
-    d.classList.toggle('p',sel>=0&&i!==sel&&!(sv&&v===sv)&&(r===sr||c===sc||BX[i]===sb));
-    d.classList.toggle('e',!!v&&v!==S.sol[i]);
+    d.classList.toggle('s',i!==sel&&!!same);
+    d.classList.toggle('p',sel>=0&&i!==sel&&!same&&(r===sr||c===sc||X.CU[i][2]===sb));
+    d.classList.toggle('e',st.set.check&&!!v&&v!==S.sol[i]||!!(HL&&HL.t<0&&HL.a.has(i)));
+    d.classList.toggle('h1',!!(HL&&HL.a.has(i)));
+    d.classList.toggle('h3',!!(HL&&HL.b.has(i)));
+    d.classList.toggle('h2',!!(HL&&HL.t===i));
     if(v){if(d.dataset.v!==String(v)){d.textContent=v;d.dataset.v=v}}
     else{const m=S.notes[i],key='n'+m+'_'+sv;
       if(d.dataset.v!==key){d.dataset.v=key;d.innerHTML=m?'<div class="n">'+[1,2,3,4,5,6,7,8,9].map(n=>`<i class="${sv===n?'h':''}">${m>>(n-1)&1?n:''}</i>`).join('')+'</div>':''}}
-    d.setAttribute('aria-label',`${r+1}行${c+1}列 ${v||'空'}`);
+    d.setAttribute('aria-label',`${cName(i)} ${v||'空'}`);
   }
-  const cnt=Array(10).fill(0);S.val.forEach((v,i)=>{if(v&&v===S.sol[i])cnt[v]++});
+  const cnt=Array(10).fill(0);S.val.forEach(v=>cnt[v]++);
   padEl.querySelectorAll('button').forEach(b=>{const n=+b.dataset.n,l=9-cnt[n];b.disabled=l<=0||S.done;b.querySelector('small').textContent=l>0?'残'+l:''});
   document.body.classList.toggle('memo-on',S.memo);
   $('tMemo').classList.toggle('on',S.memo);$('memoLbl').textContent=S.memo?'ON':'OFF';
-  $('hintLbl').textContent=S.hints;
-  $('sDiff').textContent=LEVELS.find(l=>l.k===S.lv).name;
-  $('sMiss').textContent=S.miss;
-  const b=best(S.lv);$('sBest').textContent=b==null?'--:--':fmt(b);
+  $('sLv').textContent=LV[S.lv].name;$('sDaily').hidden=!S.daily;
+  $('sMissW').hidden=!st.set.check;$('sMiss').textContent=S.miss;$('sHint').textContent=S.hints;
   $('sTime').textContent=fmt(S.t);
-  $('veil').classList.toggle('on',paused);
+  $('vPause').classList.toggle('on',paused);
 }
 
-function openSheet(html){$('card').innerHTML=html;$('sheet').classList.add('on')}
+/* ---- シート ---- */
+function openSheet(h){$('card').innerHTML=h;$('sheet').classList.add('on');$('card').scrollTop=0}
 function closeSheet(){$('sheet').classList.remove('on')}
+const sheetOpen=()=>$('sheet').classList.contains('on');
 function pickSheet(){
-  const st=loadStore();
-  openSheet(`<h2>難易度を選ぶ</h2>`+LEVELS.map(l=>`<button data-lv="${l.k}">${l.name}<span>${st.best?.[l.k]!=null?'最高 '+fmt(st.best[l.k]):l.note}</span></button>`).join('')+(S&&!S.done?'<button class="plain" data-act="close">いまの問題を続ける</button>':''));
+  const m=maxLv();
+  openSheet(`<h2>難易度を選ぶ</h2><p class="c1">使う手筋で難易度を判定しています</p>`+LV.slice(1).map((l,i)=>{const lv=i+1,lock=lv>m,w=st.wins[l.k]||0,b=st.best[l.k];
+    return`<button class="opt" data-lv="${lv}" ${lock?'disabled':''}>${l.name}<em>${lock?`${LV[lv-1].name}をあと${3-W(st,lv-1)}回クリアで解放`:(w?`${w}回・最高 ${fmt(b)}`:'未クリア')}</em><span>${l.desc}</span></button>`}).join('')+
+    (S&&!S.done?'<button class="plain" data-act="close">いまの問題を続ける</button>':''));
+}
+function menuSheet(){
+  openSheet(`<h2>メニュー</h2>
+   <button class="opt" data-act="pick">新しい問題<span>難易度を選んで始める</span></button>
+   <button class="opt" data-act="book">手筋図鑑<span>解き方のコツを覚える</span></button>
+   <button class="opt" data-act="rec">記録と実績<span>段位・クリア数・連続日数</span></button>
+   <button class="opt" data-act="rules">遊び方</button>
+   <button class="opt" data-act="set">設定</button>
+   ${S&&!S.done?'<button class="opt" data-act="restart">この問題を最初からやり直す</button>':''}
+   <button class="plain" data-act="close">閉じる</button>`);
+}
+function bookSheet(){
+  let h='<h2>手筋図鑑</h2><p class="c1">難易度が上がるごとに新しい手筋が登場します。</p>';
+  for(let l=1;l<=6;l++){h+=`<h3>${LV[l].name}</h3>`;
+    for(const t of X.TECH.filter(t=>t.lv===l)){const n=st.techs[t.k]||0;
+      h+=`<div class="tech"><b>${TI[t.k].n}</b><p>${TI[t.k].d}</p><small class="${n?'ok':''}">${n?`習得済み・${n}問で使用`:st.seen[t.k]?'挑戦中':'まだ出会っていません'}</small></div>`}}
+  openSheet(h+'<button class="plain" data-act="menu">戻る</button>');
+}
+function recSheet(){
+  const rk=rankOf(st.xp),nx=RANKS[rk+1];
+  openSheet(`<h2>${RANKS[rk][1]}</h2><p class="c1">経験値 ${st.xp}${nx?`　次の${nx[1]}まであと ${nx[0]-st.xp}`:''}</p>
+   <div class="grid2"><div><b>${st.total}</b>クリア</div><div><b>${streakNow()}</b>連続日数</div><div><b>${st.daily.top||0}</b>最長連続</div></div>
+   <h3>難易度別</h3>${LV.slice(1).map(l=>`<div class="lvrow"><b>${l.name}</b><span>${st.wins[l.k]||0}回</span><span>最高 ${st.best[l.k]!=null?fmt(st.best[l.k]):'--:--'}</span><span></span></div>`).join('')}
+   <h3>実績 ${Object.keys(st.ach).length}/${ACH.length}</h3>
+   <div class="ach">${ACH.map(a=>`<div class="${st.ach[a[0]]?'on':'off'}"><b>${a[1]}</b>${a[2]}</div>`).join('')}</div>
+   <button class="plain" data-act="close">閉じる</button>`);
+}
+function rulesSheet(back){
+  openSheet(`<h2>遊び方</h2>
+   <div class="news"><b>ルール</b>どの列（縦）・行（横）・3×3のブロックにも、1〜9の数字が1つずつ入るように空いたマスを埋めます。</div>
+   <div class="news"><b>入力</b>マスをタップして、下の数字を押します。「メモ」をONにすると候補を小さく書き込めます。</div>
+   <div class="news"><b>ヒント</b>次に決まるマスと、その理由（手筋）を盤面に色をつけて教えます。使うほど経験値は少し減ります。</div>
+   <div class="news"><b>上達のしかた</b>同じ難易度を3回クリアすると次の難易度が解放されます。新しい手筋は登場したときに説明が出ます。毎日「今日の一問」で連続記録をのばしましょう。</div>
+   <button class="red" data-act="${back||'close'}">${back?'はじめる':'閉じる'}</button>`);
+}
+function setSheet(){
+  const row=(k,t,s)=>`<label class="set"><input type="checkbox" data-set="${k}" ${st.set[k]?'checked':''}><span>${t}<small>${s}</small></span></label>`;
+  openSheet(`<h2>設定</h2>${row('check','間違いをすぐに知らせる','OFFにすると上級者向け。ミスは数えません')}${row('same','同じ数字を強調する','選んだマスと同じ数字に色をつけます')}${row('auto','メモを自動で消す','数字を入れたとき、関係するマスのメモを消します')}<button class="plain" data-act="close">閉じる</button>`);
+}
+function onboard(){
+  openSheet(`<h2>ようこそ</h2><p class="c1">数独の経験に合わせて、始める難易度を選んでください。あとから上の難易度も解放できます。</p>
+   <button class="opt" data-ob="1">はじめて<span>入門から。ルールと基本を覚えます</span></button>
+   <button class="opt" data-ob="2">ルールは知っている<span>初級まで解放</span></button>
+   <button class="opt" data-ob="3">よく解く<span>中級まで解放</span></button>
+   <button class="opt" data-ob="4">かなり得意<span>上級まで解放</span></button>`);
 }
 $('sheet').onclick=e=>{
-  if(e.target.id==='sheet'&&S){closeSheet();return}
-  const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.lv){closeSheet();$('card').innerHTML='';setTimeout(()=>newGame(b.dataset.lv),20)}
-  else if(b.dataset.act==='pick')pickSheet();
-  else if(b.dataset.act==='close')closeSheet();
-  else if(b.dataset.act==='restart'){closeSheet();restart()}
+  if(e.target.id==='sheet'&&st.onboard&&!busy){closeSheet();return}
+  const b=e.target.closest('button'),c=e.target.closest('input[data-set]');
+  if(c){st.set[c.dataset.set]=c.checked;save();render();return}
+  if(!b)return;
+  if(b.dataset.ob){st.base=+b.dataset.ob;st.onboard=1;save();const lv=st.base;rulesSheet('go'+lv);return}
+  if(b.dataset.lv){newGame(+b.dataset.lv,false);return}
+  const a=b.dataset.act;
+  if(!a)return;
+  if(a.startsWith('go'))newGame(+a.slice(2),false);
+  else({close:closeSheet,pick:pickSheet,menu:menuSheet,book:bookSheet,rec:recSheet,rules:()=>rulesSheet(),set:setSheet,
+    again:()=>newGame(S.lv,false),
+    restart:()=>openSheet('<h2>やり直しますか？</h2><p class="c1">この問題を最初から解き直します。</p><button class="red" data-act="restart2">最初から</button><button class="plain" data-act="close">キャンセル</button>'),
+    restart2:()=>{closeSheet();restart()}}[a]||closeSheet)();
 };
-$('bNew').onclick=pickSheet;
-$('bRestart').onclick=()=>openSheet('<h2>やり直しますか？</h2><p>この問題を最初から解き直します。</p><button class="red" data-act="restart">最初から</button><button class="plain" data-act="close">キャンセル</button>');
-$('tUndo').onclick=undo;$('tErase').onclick=erase;$('tHint').onclick=hint;
+$('bMenu').onclick=menuSheet;$('bRank').onclick=recSheet;$('bNew').onclick=pickSheet;
+$('bDaily').onclick=()=>{
+  const d=today();
+  if(S&&S.daily===d&&!S.done){toast('今日の一問に挑戦中です');return}
+  if(st.daily.done[d]){toast('今日の一問はクリア済み。また明日！');return}
+  newGame(dailyLv(),true);
+};
+$('tUndo').onclick=undo;$('tErase').onclick=erase;$('tHint').onclick=hint;$('tAuto').onclick=autoMemo;
 $('tMemo').onclick=()=>{if(!S)return;S.memo=!S.memo;save();render()};
 $('bPause').onclick=()=>{if(!S||S.done)return;paused=!paused;render()};
-$('bResume').onclick=()=>{paused=false;render()};
+$('vPause').onclick=()=>{paused=false;render()};
 
-let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1400)}
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1600)}
 
 addEventListener('keydown',e=>{
-  if($('sheet').classList.contains('on')||!S)return;
-  const k=e.key;
+  if(sheetOpen()||!S)return;const k=e.key;
   if(/^[1-9]$/.test(k))input(+k);
   else if(k==='Backspace'||k==='Delete'||k==='0')erase();
   else if(k==='m'||k==='n'){S.memo=!S.memo;render()}
+  else if(k==='h')hint();
   else if((e.ctrlKey||e.metaKey)&&k==='z')undo();
   else{const mv={ArrowUp:-9,ArrowDown:9,ArrowLeft:-1,ArrowRight:1}[k];
     if(mv!=null){e.preventDefault();const s=sel<0?40:sel;let n=s+mv;
-      if(k==='ArrowLeft'&&s%9===0)n=s+8;if(k==='ArrowRight'&&s%9===8)n=s-8;
-      sel=(n+81)%81;render()}}
+      if(k==='ArrowLeft'&&s%9===0)n=s+8;if(k==='ArrowRight'&&s%9===8)n=s-8;sel=(n+81)%81;render()}}
 });
 
-setInterval(()=>{if(S&&!S.done&&!paused&&!document.hidden&&!$('sheet').classList.contains('on')){S.t++;$('sTime').textContent=fmt(S.t);if(S.t%5===0)save()}},1000);
-addEventListener('visibilitychange',()=>{if(document.hidden&&S)save()});
+setInterval(()=>{if(S&&!S.done&&!paused&&!busy&&!document.hidden&&!sheetOpen()){S.t++;$('sTime').textContent=fmt(S.t);if(S.t%5===0)save()}},1000);
+addEventListener('visibilitychange',()=>{if(document.hidden)save();else render()});
 
-const start=d=>{
-  const g=d?.game||loadStore().game;
-  if(g&&g.sol&&g.val){S=g;S.hist=S.hist||[];sel=-1;render()}
-  else{newGame('normal')}
-};
-const hot=window.claude?.hot;
-hot?.snapshot?.(()=>({game:S}));
-hot?.ready?hot.ready(start):start(hot?.data??{});
+render();
+if(!st.onboard)onboard();
+else if(!S)newGame(maxLv(),false);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
